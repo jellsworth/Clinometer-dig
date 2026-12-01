@@ -163,7 +163,9 @@ private fun Placeholder(title: String, detail: String) {
     Box(Modifier.fillMaxSize().background(Theme.housing), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(bottom = 280.dp),
+            // Shift content left so it doesn't overlap the scale drum
+            // (112dp wide + 12dp trailing padding = ~124dp from right edge).
+            modifier = Modifier.padding(bottom = 280.dp, end = 128.dp),
         ) {
             Text(title, style = Theme.caption())
             Spacer(Modifier.height(8.dp))
@@ -172,7 +174,7 @@ private fun Placeholder(title: String, detail: String) {
                 color = Theme.label,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 260.dp),
+                modifier = Modifier.widthIn(max = 200.dp),
             )
         }
     }

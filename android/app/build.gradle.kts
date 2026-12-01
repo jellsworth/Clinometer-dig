@@ -21,9 +21,8 @@ android {
     }
 
     defaultConfig {
-        // IMPORTANT: the applicationId is permanent once published on Google Play.
-        // Choose your final one before the first upload (e.g. com.yourname.clinometer).
-        applicationId = "dev.trailtools.clinometer"
+        // Permanent once published on Google Play. Matches the iOS bundle ID.
+        applicationId = "com.jerryellsworth.clinometer"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

@@ -18,7 +18,8 @@ its status on each platform. **A feature is not done until both columns say ✅*
 | F10 | Roll guide (dashed amber horizon line when rolled > 0.5°) | ✅ | ✅ |
 | F11 | Keep screen awake; hide system bars; portrait | ✅ | ✅ |
 | F12 | Haptic tick on HOLD / RELEASE | ✅ | ✅ |
-| F13 | Camera-denied / no-camera placeholder messages | ✅ | ✅ |
+| F13 | Camera-denied / no-camera placeholder messages (kept clear of the scale drum) | ✅ | ✅ |
+| F14 | App icon (brass trail-building clinometer) | ✅ | ✅ |
 
 ## Roadmap (build on both platforms together)
 

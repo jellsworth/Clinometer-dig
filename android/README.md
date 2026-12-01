@@ -59,9 +59,9 @@ uploads come from you, and Google can reset it if it's lost.
 
 ## Before your first Play upload
 
-- **Choose the permanent app ID.** `applicationId` in `app/build.gradle.kts`
-  (`dev.trailtools.clinometer` now) can never change after publishing. Use a domain
-  you control, reversed (e.g. `com.yourname.clinometer`). Keep the iOS bundle ID matching.
+- **Confirm the permanent app ID.** `applicationId` in `app/build.gradle.kts` is
+  `com.jerryellsworth.clinometer`, matching the iOS bundle ID. It can never change after
+  publishing. (The Kotlin package `dev.trailtools.clinometer` is internal and doesn't matter.)
 - Bump `versionCode` (an integer) for every upload; `versionName` is what users see.
-- Replace the placeholder launcher icon (`res/drawable/ic_launcher_foreground.xml`);
-  Android Studio's **New → Image Asset** generates all sizes.
+- The launcher icon is the same artwork as iOS (`res/drawable-nodpi/ic_launcher_art.png`).
+  The Play listing also needs a 512×512 PNG icon and a 1024×500 feature graphic.
