@@ -32,7 +32,7 @@ final class InclinometerModel {
     var isHeld: Bool { heldElevation != nil }
     var isSteady: Bool { jitter < Self.steadyThreshold }
 
-    // MARK: Tuning
+    // MARK: Tuning — PARITY: must match shared/design-tokens.json
 
     static let sampleRate: Double = 60
     static let smoothing: Double = 0.12          // low-pass factor per sample

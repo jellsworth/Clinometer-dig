@@ -2,25 +2,33 @@ import SwiftUI
 
 /// Visual language: a field instrument. Matte black housing, an off-white
 /// engraved scale, a single safety-orange hairline, monospaced figures.
+///
+/// PARITY: colors and sizes here must match shared/design-tokens.json and
+/// android/.../Theme.kt. Run `python3 tools/check_parity.py` after changes.
 enum Theme {
     // Housing & panels
-    static let housing   = Color(red: 0.070, green: 0.074, blue: 0.080)
-    static let panel     = Color(red: 0.110, green: 0.115, blue: 0.125)
-    static let bezel     = Color(white: 0.30)
-    static let bezelDark = Color(white: 0.16)
+    static let housing   = Color(hex: 0x121314)
+    static let panel     = Color(hex: 0x1C1D20)
+    static let bezel     = Color(hex: 0x4D4D4D)
+    static let bezelDark = Color(hex: 0x292929)
 
     // Scale (the "drum" you read through the window)
-    static let scale     = Color(red: 0.95, green: 0.93, blue: 0.88)
-    static let ink       = Color(red: 0.08, green: 0.08, blue: 0.08)
+    static let scale     = Color(hex: 0xF2EDE0)
+    static let ink       = Color(hex: 0x141414)
 
     // Signals
-    static let accent    = Color(red: 1.00, green: 0.36, blue: 0.12)  // safety orange
-    static let ok        = Color(red: 0.36, green: 0.86, blue: 0.46)
-    static let warn      = Color(red: 1.00, green: 0.76, blue: 0.22)
+    static let accent    = Color(hex: 0xFF5C1F)  // safety orange
+    static let ok        = Color(hex: 0x5CDB75)
+    static let warn      = Color(hex: 0xFFC238)
 
     // Text on housing
-    static let readout   = Color(red: 0.95, green: 0.93, blue: 0.88)
-    static let label     = Color(white: 0.58)
+    static let readout   = Color(hex: 0xF2EDE0)
+    static let label     = Color(hex: 0x949494)
+
+    // Scale drum geometry (points)
+    static let pointsPerDegree: CGFloat = 9
+    static let tapeWidth: CGFloat = 112
+    static let maxTapeHeight: CGFloat = 320
 
     static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .monospaced)
@@ -28,6 +36,19 @@ enum Theme {
 
     /// Small engraved-style caption: uppercase, wide tracking.
     static let caption = Font.system(size: 10, weight: .semibold, design: .monospaced)
+}
+
+extension Color {
+    /// 0xRRGGBB, sRGB.
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: 1
+        )
+    }
 }
 
 extension View {

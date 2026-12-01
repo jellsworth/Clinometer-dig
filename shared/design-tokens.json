@@ -1,0 +1,25 @@
+{
+  "_comment": "Single source of truth for look and tuning. ios/Clinometer/Theme.swift, ios/Clinometer/InclinometerModel.swift and the Android equivalents must match; tools/check_parity.py enforces it.",
+  "colors": {
+    "housing":   "121314",
+    "panel":     "1C1D20",
+    "bezel":     "4D4D4D",
+    "bezelDark": "292929",
+    "scale":     "F2EDE0",
+    "ink":       "141414",
+    "accent":    "FF5C1F",
+    "ok":        "5CDB75",
+    "warn":      "FFC238",
+    "readout":   "F2EDE0",
+    "label":     "949494"
+  },
+  "tuning": {
+    "sampleRate": 60,
+    "smoothing": 0.12,
+    "windowSize": 30,
+    "steadyThreshold": 0.15,
+    "pointsPerDegree": 9,
+    "tapeWidth": 112,
+    "maxTapeHeight": 320
+  }
+}

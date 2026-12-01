@@ -1,0 +1,22 @@
+name: iOS
+
+# macOS runners use GitHub Actions minutes at 10x the Linux rate on private
+# repos, so this only runs when iOS or shared files change.
+on:
+  push:
+    paths: ["ios/**", "shared/**", "tools/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "shared/**", "tools/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parity check (shared tokens vs. both apps)
+        run: python3 tools/check_parity.py
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild -project ios/Clinometer.xcodeproj -target Clinometer \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO -quiet build

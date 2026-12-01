@@ -6,7 +6,7 @@ import SwiftUI
 struct ScaleTapeView: View {
     /// Angle (degrees) under the hairline.
     var elevation: Double
-    var pointsPerDegree: CGFloat = 9
+    var pointsPerDegree: CGFloat = Theme.pointsPerDegree
 
     var body: some View {
         Canvas { ctx, size in

@@ -12,7 +12,7 @@ struct ClinometerView: View {
     var body: some View {
         GeometryReader { geo in
             let full = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
-            let tapeHeight = min(320, full * 0.36)
+            let tapeHeight = min(Theme.maxTapeHeight, full * 0.36)
 
             ZStack {
                 // 1. Camera — the sighting scope.
@@ -21,7 +21,7 @@ struct ClinometerView: View {
 
                 // 2. Scale drum, vertically centered on the line of sight.
                 ScaleTapeView(elevation: motion.elevation)
-                    .frame(width: 112, height: tapeHeight)
+                    .frame(width: Theme.tapeWidth, height: tapeHeight)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 12)
                     .ignoresSafeArea()
