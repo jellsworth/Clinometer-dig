@@ -1,0 +1,2 @@
+# Shared test vectors must stay LF so every platform parses them identically.
+shared/test-vectors/*.csv text eol=lf

@@ -15,7 +15,9 @@ final class GradeMathTests: XCTestCase {
             .deletingLastPathComponent()   // repo root
         let url = repoRoot.appendingPathComponent("shared/test-vectors/grade-math.csv")
         let text = try String(contentsOf: url, encoding: .utf8)
-        return text.split(separator: "\n")
+        // Swift treats "\r\n" as a single Character, so splitting on "\n" misses
+        // CRLF line endings; `isNewline` handles both.
+        return text.split(whereSeparator: \.isNewline)
             .map(String.init)
             .filter { !$0.isEmpty && !$0.hasPrefix("#") }
             .dropFirst()   // header
