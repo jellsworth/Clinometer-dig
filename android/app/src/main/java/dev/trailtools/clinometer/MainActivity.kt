@@ -1,3 +1,5 @@
+// PARITY: twin of ios/Clinometer/ClinometerApp.swift (entry point) and the
+// volume-key / lifecycle parts of ios/Clinometer/ClinometerView.swift.
 package dev.trailtools.clinometer
 
 import android.os.Bundle
@@ -6,18 +8,19 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var model: InclinometerModel
+    // Survives Activity recreation, so a HOLD isn't lost on configuration changes.
+    private val model: InclinometerModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        model = InclinometerModel(this)
 
         // Keep the screen awake and hide system bars, like a dedicated instrument.
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

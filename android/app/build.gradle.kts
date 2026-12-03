@@ -24,7 +24,7 @@ android {
         // Permanent once published on Google Play. Matches the iOS bundle ID.
         applicationId = "com.jerryellsworth.clinometer"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1"
     }

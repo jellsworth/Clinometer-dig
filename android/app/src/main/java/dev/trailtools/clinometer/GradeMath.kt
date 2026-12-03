@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/GradeMath.swift
 package dev.trailtools.clinometer
 
 import kotlin.math.atan

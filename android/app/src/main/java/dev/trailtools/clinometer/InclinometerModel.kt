@@ -1,5 +1,7 @@
+// PARITY: twin of ios/Clinometer/InclinometerModel.swift
 package dev.trailtools.clinometer
 
+import android.app.Application
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -10,11 +12,11 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import androidx.lifecycle.AndroidViewModel
 import kotlin.math.pow
 
 /**
  * Reads the motion sensors and publishes the sighting angle.
- * PARITY: mirrors ios/Clinometer/InclinometerModel.swift.
  *
  * - Smoothing: a light low-pass filter on the gravity vector for the live display.
  * - Steadiness: standard deviation of the unfiltered angle over the last ~0.5 s.
@@ -23,8 +25,11 @@ import kotlin.math.pow
  *
  * Android delivers sensor events at a device-dependent rate, so smoothing and
  * the window are scaled by real elapsed time to behave like iOS at 60 Hz.
+ *
+ * It's a ViewModel so a HOLD survives Activity recreation (dark-mode switch,
+ * fold/unfold, etc.); on iOS the @State model survives those on its own.
  */
-class InclinometerModel(context: Context) : SensorEventListener {
+class InclinometerModel(application: Application) : AndroidViewModel(application), SensorEventListener {
 
     object Tuning {
         // PARITY: must match shared/design-tokens.json
@@ -34,10 +39,10 @@ class InclinometerModel(context: Context) : SensorEventListener {
         const val steadyThreshold: Double = 0.15    // degrees
     }
 
-    private val sensorManager = context.getSystemService(SensorManager::class.java)
+    private val sensorManager = application.getSystemService(SensorManager::class.java)
     private val sensor: Sensor? = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
         ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-    private val prefs = context.getSharedPreferences("clinometer", Context.MODE_PRIVATE)
+    private val prefs = application.getSharedPreferences("clinometer", Context.MODE_PRIVATE)
 
     // Published state
     var isAvailable by mutableStateOf(sensor != null); private set
@@ -124,6 +129,10 @@ class InclinometerModel(context: Context) : SensorEventListener {
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    override fun onCleared() {
+        stop()
+    }
 
     private companion object {
         const val OFFSET_KEY = "zeroOffsetDegrees"

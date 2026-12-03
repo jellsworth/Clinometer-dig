@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Fail if iOS or Android drift from shared/design-tokens.json.
+"""Fail if iOS and Android drift apart.
 
-Checks every color and tuning value in the tokens file against
-ios/Clinometer/{Theme,InclinometerModel}.swift and the Android Theme.kt /
-InclinometerModel.kt. Run locally or in CI:  python3 tools/check_parity.py
+1. Every color and tuning value in shared/design-tokens.json must match
+   ios/Clinometer/{Theme,InclinometerModel}.swift and the Android Theme.kt /
+   InclinometerModel.kt.
+2. Every Swift and Kotlin source file must start with
+   `// PARITY: twin of <repo-relative path>`, the twin must exist, and the
+   twin's header must name this file back.
+
+Run locally or in CI:  python3 tools/check_parity.py
 """
 import json
 import re
@@ -40,9 +45,42 @@ for name, value in tokens["tuning"].items():
         elif abs(float(m.group(1)) - float(value)) > 1e-9:
             errors.append(f"{platform}: tuning '{name}' is {m.group(1)}, tokens say {value}")
 
+# --- PARITY: headers -------------------------------------------------------
+
+sources = sorted(
+    list((ROOT / "ios").glob("Clinometer*/**/*.swift"))
+    + list((ROOT / "android/app/src").glob("*/java/**/*.kt"))
+)
+
+
+def header(path: Path) -> str:
+    """The leading block of // comment lines."""
+    lines = []
+    for line in path.read_text().splitlines():
+        if not line.startswith("//"):
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
+for src in sources:
+    rel = src.relative_to(ROOT).as_posix()
+    m = re.match(r"// PARITY: twin of (\S+)", header(src))
+    if not m:
+        errors.append(f"{rel}: first line must be '// PARITY: twin of <path>'")
+        continue
+    twin = ROOT / m.group(1)
+    if not twin.is_file():
+        errors.append(f"{rel}: twin '{m.group(1)}' does not exist")
+    elif src.name not in header(twin):
+        errors.append(f"{rel}: twin '{m.group(1)}' does not name {src.name} in its PARITY header")
+
 if errors:
     print("PARITY CHECK FAILED")
     for e in errors:
         print("  -", e)
     sys.exit(1)
-print(f"Parity OK: {len(tokens['colors'])} colors, {len(tokens['tuning'])} tuning values match on iOS and Android.")
+print(
+    f"Parity OK: {len(tokens['colors'])} colors, {len(tokens['tuning'])} tuning values match "
+    f"on iOS and Android; {len(sources)} source files have matching PARITY headers."
+)

@@ -1,13 +1,11 @@
+// PARITY: twin of android/app/src/test/java/dev/trailtools/clinometer/GradeMathTest.kt
 import XCTest
 @testable import Clinometer
 
 /// Checks the Swift math against shared/test-vectors/grade-math.csv — the same
 /// vectors the Android unit tests use — so both platforms are proven to compute
-/// identical readings.
-///
-/// Setup (one time, in Xcode): File → New → Target → Unit Testing Bundle,
-/// name it "ClinometerTests", target to be tested "Clinometer". Then delete
-/// the sample test file Xcode creates; this folder's files are picked up.
+/// identical readings. Runs in the `ClinometerTests` target (Product → Test, ⌘U)
+/// and in CI (.github/workflows/ios.yml).
 final class GradeMathTests: XCTestCase {
 
     private func loadVectors() throws -> [[String]] {

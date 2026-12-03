@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/ScaleTape.kt
 import SwiftUI
 
 /// A rolling scale drum like the one you read through an optical clinometer's

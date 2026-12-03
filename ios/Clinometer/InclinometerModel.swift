@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/InclinometerModel.kt
 import CoreMotion
 import Foundation
 import Observation

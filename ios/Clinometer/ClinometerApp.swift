@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/MainActivity.kt
 import SwiftUI
 
 @main

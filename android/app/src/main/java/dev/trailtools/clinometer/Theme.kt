@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/Theme.swift
 package dev.trailtools.clinometer
 
 import androidx.compose.ui.graphics.Color

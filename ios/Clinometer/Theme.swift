@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/Theme.kt
 import SwiftUI
 
 /// Visual language: a field instrument. Matte black housing, an off-white

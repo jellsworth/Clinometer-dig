@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon silhouette of the brass clinometer: quadrant outline, scale arc,
+     and the pendulum needle. Only alpha matters; the system supplies the color.
+     Drawn inside the 66dp safe zone (21..87) of the 108dp icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Quadrant outline (apex at the pivot, arc at the bottom). -->
+    <path
+        android:pathData="M54,30 L21,55.9 A42,42 0 0,0 87,55.9 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <!-- Scale arc. -->
+    <path
+        android:pathData="M27.2,50.9 A34,34 0 0,0 80.8,50.9"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000" />
+    <!-- Needle and bob. -->
+    <path
+        android:pathData="M54,30 L51,64"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M51,61 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0"
+        android:fillColor="#FFFFFFFF" />
+    <!-- Pivot. -->
+    <path
+        android:pathData="M54,30 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0"
+        android:fillColor="#FFFFFFFF" />
+</vector>

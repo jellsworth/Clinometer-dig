@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          # Matches toolchainVersion in android/gradle/gradle-daemon-jvm.properties.
+          java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
       - name: Parity check (shared tokens vs. both apps)
         run: python3 ../tools/check_parity.py

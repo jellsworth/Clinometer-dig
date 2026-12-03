@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/CameraController.swift
 package dev.trailtools.clinometer
 
 import androidx.camera.core.Camera
@@ -22,12 +23,15 @@ enum class CameraStatus { Starting, Running, Unavailable }
 /**
  * Live camera preview filling its frame; the center of the view is the line
  * of sight. The camera is only a sighting scope: nothing is recorded or saved.
- * PARITY: mirrors ios/Clinometer/CameraController.swift.
+ *
+ * [zoom] is the requested zoom; [onZoomApplied] reports the value actually
+ * used after clamping to what the camera supports (iOS `CameraController.zoom`).
  */
 @Composable
 fun CameraPreview(
     zoom: Float,
     onStatus: (CameraStatus) -> Unit,
+    onZoomApplied: (Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -58,10 +62,14 @@ fun CameraPreview(
 
     LaunchedEffect(camera, zoom) {
         val cam = camera ?: return@LaunchedEffect
+        // If the zoom range isn't known yet, pass the request through unclamped
+        // rather than silently falling back to 1×.
         val state = cam.cameraInfo.zoomState.value
-        val max = minOf(state?.maxZoomRatio ?: 1f, 10f)
-        val min = state?.minZoomRatio ?: 1f
-        cam.cameraControl.setZoomRatio(zoom.coerceIn(min, max))
+        val max = minOf(state?.maxZoomRatio ?: zoom, 10f)
+        val min = minOf(state?.minZoomRatio ?: 1f, max)
+        val clamped = zoom.coerceIn(min, max)
+        cam.cameraControl.setZoomRatio(clamped)
+        if (clamped != zoom) onZoomApplied(clamped)
     }
 
     AndroidView(factory = { previewView }, modifier = modifier)

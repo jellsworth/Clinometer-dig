@@ -28,3 +28,25 @@ targets:
         INFOPLIST_KEY_UIRequiresFullScreen: YES
         INFOPLIST_KEY_UIStatusBarHidden: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+  ClinometerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ClinometerTests]
+    dependencies:
+      - target: Clinometer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jerryellsworth.clinometer.tests
+        DEVELOPMENT_TEAM: H86B73GQQP
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Clinometer:
+    build:
+      targets:
+        Clinometer: all
+    test:
+      targets: [ClinometerTests]

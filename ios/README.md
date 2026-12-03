@@ -25,7 +25,9 @@ The simulator has no camera or motion sensors, so it is only useful for checking
 ## Unit tests (shared with Android)
 
 `ClinometerTests/GradeMathTests.swift` checks the math against
-`shared/test-vectors/grade-math.csv`, the same file Android's tests use. To
-enable it once: **File → New → Target → Unit Testing Bundle**, name it
-`ClinometerTests`, target to be tested `Clinometer`, then delete the sample test
-file Xcode generates. Run with ⌘U.
+`shared/test-vectors/grade-math.csv`, the same file Android's tests use. It's in
+the `ClinometerTests` target, which the shared `Clinometer` scheme runs: pick an
+iPhone simulator and press ⌘U (Product → Test). CI runs the same tests on every
+iOS change (`.github/workflows/ios.yml`).
+
+New files in `ClinometerTests/` are picked up automatically, like the app folder.

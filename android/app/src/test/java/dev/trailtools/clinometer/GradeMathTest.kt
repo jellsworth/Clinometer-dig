@@ -1,3 +1,4 @@
+// PARITY: twin of ios/ClinometerTests/GradeMathTests.swift
 package dev.trailtools.clinometer
 
 import org.junit.Assert.assertEquals

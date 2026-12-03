@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- ic_launcher_art.png is the full-bleed iOS icon art. Lint checks its raw
+         pixels, but mipmap-anydpi/ic_launcher.xml insets it into the adaptive
+         icon's visible area, so it is not actually drawn edge to edge. -->
+    <issue id="IconLauncherShape">
+        <ignore path="src/main/res/drawable-nodpi/ic_launcher_art.png" />
+    </issue>
+</lint>

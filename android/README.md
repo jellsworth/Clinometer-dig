@@ -1,6 +1,6 @@
 # Clinometer — Android
 
-Kotlin + Jetpack Compose + CameraX. minSdk 26 (Android 8.0), targetSdk 36.
+Kotlin + Jetpack Compose + CameraX. minSdk 26 (Android 8.0), targetSdk 37.
 See the [root README](../README.md) for the overview and [PARITY.md](../PARITY.md)
 for how it stays in sync with iOS.
 
@@ -28,6 +28,16 @@ change. The emulated camera shows a virtual room. It's good for UI work; do accu
 testing on a real phone.
 
 ## Command line
+
+Gradle needs a JDK to start. If `java` isn't on your PATH (macOS says "Unable to
+locate a Java Runtime"), use the one bundled with Android Studio, e.g. in `~/.zshrc`:
+
+```bash
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+```
+
+Gradle then runs its daemon on the JDK named in `gradle/gradle-daemon-jvm.properties`
+(downloading it the first time if needed).
 
 ```bash
 cd android
@@ -63,5 +73,7 @@ uploads come from you, and Google can reset it if it's lost.
   `com.jerryellsworth.clinometer`, matching the iOS bundle ID. It can never change after
   publishing. (The Kotlin package `dev.trailtools.clinometer` is internal and doesn't matter.)
 - Bump `versionCode` (an integer) for every upload; `versionName` is what users see.
-- The launcher icon is the same artwork as iOS (`res/drawable-nodpi/ic_launcher_art.png`).
+- The launcher icon is the same artwork as iOS (`res/drawable-nodpi/ic_launcher_art.png`),
+  inset so Android's icon masks don't crop it, with a monochrome version
+  (`res/drawable/ic_launcher_monochrome.xml`) for themed icons.
   The Play listing also needs a 512×512 PNG icon and a 1024×500 feature graphic.

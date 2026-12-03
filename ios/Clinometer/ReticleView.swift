@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/Reticle.kt
 import SwiftUI
 
 /// Sighting reticle drawn over the camera image.

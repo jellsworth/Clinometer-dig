@@ -19,7 +19,9 @@ A sighting clinometer for trail layout, built as two native apps that must stay
 ## Checks before finishing
 - `python3 tools/check_parity.py`
 - `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`
-- iOS can only be built on a Mac (Xcode 16+) or in CI (`.github/workflows/ios.yml`).
+  (if no `java` is on PATH: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`)
+- iOS: `xcodebuild test -project ios/Clinometer.xcodeproj -scheme Clinometer -destination 'platform=iOS Simulator,name=<an iPhone>'`
+  needs full Xcode 16+ (not just Command Line Tools); otherwise rely on CI (`.github/workflows/ios.yml`).
 
 ## Conventions
 - iOS: SwiftUI, iOS 18+, Swift 5 language mode, `@Observable`. The Xcode project

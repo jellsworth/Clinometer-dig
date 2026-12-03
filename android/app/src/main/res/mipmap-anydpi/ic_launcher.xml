@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Same artwork as ios/Clinometer/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png.
-     Regenerate drawable-nodpi/ic_launcher_art.png (432×432) when the iOS icon changes. -->
+     Regenerate drawable-nodpi/ic_launcher_art.png (432×432) when the iOS icon changes.
+
+     Adaptive icons are 108dp layers, of which launchers show only the middle
+     ~72dp (masked to a circle, squircle, etc.). The art is inset 18dp so the
+     whole brass quadrant stays visible, as on iOS; the background color fills
+     the margin seen during launcher animations. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_art" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_launcher_art"
+            android:inset="16.667%" />
+    </foreground>
+    <!-- Android 13+ themed icons: a single-color silhouette tinted by the system. -->
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

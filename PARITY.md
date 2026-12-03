@@ -36,12 +36,14 @@ its status on each platform. **A feature is not done until both columns say ✅*
 1. **Shared design tokens**: `shared/design-tokens.json` holds every color and
    tuning constant. `tools/check_parity.py` fails if either app drifts from it.
 2. **Shared test vectors**: `shared/test-vectors/grade-math.csv` is checked by
-   the unit tests of *both* apps, which proves the angle math is identical.
+   the unit tests of *both* apps (`GradeMathTests.swift` in the `ClinometerTests`
+   target, `GradeMathTest.kt`), which proves the angle math is identical.
 3. **Mirrored file structure**: each iOS file has an Android counterpart with
-   the same responsibility (table below). Each file's header says `PARITY:` and
-   names its twin.
-4. **CI** (`.github/workflows/`): builds both apps and runs the parity check
-   whenever their code changes.
+   the same responsibility (table below). Each Swift/Kotlin file's first line is
+   `// PARITY: twin of <path>`; `tools/check_parity.py` fails if a header is
+   missing, points at a file that doesn't exist, or isn't named back by its twin.
+4. **CI** (`.github/workflows/`): runs the parity check, builds both apps and
+   runs both test suites whenever their code changes.
 5. **Process**: `CLAUDE.md` tells Claude (in any tool) to change both apps
    together and update this file.
 
@@ -55,6 +57,7 @@ its status on each platform. **A feature is not done until both columns say ✅*
 | Main screen | `ClinometerView.swift` | `ClinometerScreen.kt` |
 | Colors, type, formatting | `Theme.swift` | `Theme.kt` |
 | App entry, volume keys | `ClinometerApp.swift` + `ClinometerView.swift` | `MainActivity.kt` |
+| Shared-vector tests | `ios/ClinometerTests/GradeMathTests.swift` | `android/app/src/test/.../GradeMathTest.kt` |
 
 ## Known platform differences
 
@@ -64,4 +67,6 @@ its status on each platform. **A feature is not done until both columns say ✅*
 | Sample rate | Fixed 60 Hz | Device-dependent | Android scales smoothing and the 0.5 s window by real elapsed time. |
 | Volume-key HOLD | `onCameraCaptureEvent` (also Camera Control button) | `onKeyUp` volume keys | Same behavior: toggles on release. |
 | Zoom lens | Always the main wide camera, digital zoom | CameraX may switch to a telephoto lens at higher zoom on some phones | **Verify in field**: if 4× readings differ from 1× on a given phone, re-zero at the zoom you use. |
-| Orientation lock | Honored | Android 16+ may ignore it on tablets/foldables | Angle math is orientation-independent; layout may differ on large screens. |
+| Orientation lock | Honored | Android 16+ ignores it on large screens (sw ≥ 600dp: tablets, unfolded foldables); no opt-out when targeting API 37 | Angle math is orientation-independent; layout may differ on large screens. |
+| Model lifetime | `@State` in the view; survives everything short of process death | `InclinometerModel` is an Android `ViewModel`, so HOLD survives Activity recreation (dark-mode switch, fold/unfold) | Same user-visible behavior; different platform mechanism. |
+| App icon | Full-bleed square, rounded by iOS | Adaptive icon: same art inset into the visible 72dp area on a matching wood background, plus a monochrome silhouette for Android 13+ themed icons | Android launchers crop the outer edge of icon layers to their own shape. |

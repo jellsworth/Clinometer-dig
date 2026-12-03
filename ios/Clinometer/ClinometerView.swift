@@ -1,3 +1,5 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/ClinometerScreen.kt
+// (volume keys and start/stop lifecycle live in MainActivity.kt on Android)
 import AVKit
 import SwiftUI
 

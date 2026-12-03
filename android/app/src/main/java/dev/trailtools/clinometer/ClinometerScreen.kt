@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/ClinometerView.swift
 package dev.trailtools.clinometer
 
 import android.Manifest
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
@@ -53,12 +55,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.util.Locale
 import kotlin.math.abs
 
 private val zoomSteps = listOf(1f, 2f, 4f)
 
-/** Main screen. PARITY: mirrors ios/Clinometer/ClinometerView.swift. */
+/** Main screen. */
 @Composable
 fun ClinometerScreen(model: InclinometerModel) {
     val context = LocalContext.current
@@ -75,6 +78,18 @@ fun ClinometerScreen(model: InclinometerModel) {
     }
     LaunchedEffect(Unit) {
         if (!hasPermission) launcher.launch(Manifest.permission.CAMERA)
+    }
+    // Re-check on every resume: granting camera access in Settings doesn't
+    // restart the app, so without this the placeholder would stay up.
+    // (iOS re-checks in CameraController.start() when the scene becomes active.)
+    LifecycleResumeEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            hasPermission = true
+            permissionDenied = false
+        }
+        onPauseOrDispose {}
     }
 
     var cameraStatus by remember { mutableStateOf(CameraStatus.Starting) }
@@ -103,6 +118,7 @@ fun ClinometerScreen(model: InclinometerModel) {
             hasPermission -> CameraPreview(
                 zoom = zoom,
                 onStatus = { cameraStatus = it },
+                onZoomApplied = { zoom = it },
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -254,29 +270,35 @@ private fun Readouts(model: InclinometerModel) {
                 Locale.US, "Grade %.1f percent, %.1f degrees", model.grade, model.elevation
             )
         },
-        verticalAlignment = Alignment.Bottom,
     ) {
-        Column {
+        // Everything sits on the last text baseline, like iOS `.lastTextBaseline`.
+        Column(Modifier.alignBy(LastBaseline), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("GRADE", style = Theme.caption())
-            Row(verticalAlignment = Alignment.Bottom) {
+            Row {
                 Text(
                     if (available) Format.signed(model.grade) else "--.-",
                     style = Theme.mono(52, FontWeight.Medium, valueColor),
+                    modifier = Modifier.alignByBaseline(),
                 )
                 Spacer(Modifier.width(4.dp))
-                Text("%", style = Theme.mono(22, color = Theme.label), modifier = Modifier.padding(bottom = 8.dp))
+                Text("%", style = Theme.mono(22, color = Theme.label), modifier = Modifier.alignByBaseline())
             }
         }
         Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
+        Column(
+            Modifier.alignBy(LastBaseline),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text("ANGLE", style = Theme.caption())
-            Row(verticalAlignment = Alignment.Bottom) {
+            Row {
                 Text(
                     if (available) Format.signed(model.elevation) else "--.-",
                     style = Theme.mono(28, FontWeight.Medium, valueColor),
+                    modifier = Modifier.alignByBaseline(),
                 )
                 Spacer(Modifier.width(2.dp))
-                Text("°", style = Theme.mono(20, color = Theme.label), modifier = Modifier.padding(bottom = 4.dp))
+                Text("°", style = Theme.mono(20, color = Theme.label), modifier = Modifier.alignByBaseline())
             }
         }
     }

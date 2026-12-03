@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/ScaleTapeView.swift
 package dev.trailtools.clinometer
 
 import androidx.compose.foundation.Canvas
@@ -35,7 +36,6 @@ import kotlin.math.min
  * A rolling scale drum like the one you read through an optical clinometer's
  * window: degrees on the left, percent grade on the right, both on the same
  * angular axis so the hairline reads both at once.
- * PARITY: mirrors ios/Clinometer/ScaleTapeView.swift.
  */
 @Composable
 fun ScaleTape(elevation: Double, modifier: Modifier = Modifier) {

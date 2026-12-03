@@ -1,3 +1,4 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/CameraPreview.kt
 import AVFoundation
 import Observation
 import SwiftUI

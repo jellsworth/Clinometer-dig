@@ -1,3 +1,4 @@
+// PARITY: twin of ios/Clinometer/ReticleView.swift
 package dev.trailtools.clinometer
 
 import androidx.compose.foundation.Canvas
@@ -15,7 +16,6 @@ import kotlin.math.sin
 
 /**
  * Sighting reticle drawn over the camera image.
- * PARITY: mirrors ios/Clinometer/ReticleView.swift.
  */
 @Composable
 fun Reticle(roll: Double, isHeld: Boolean, modifier: Modifier = Modifier) {

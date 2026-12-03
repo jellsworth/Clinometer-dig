@@ -1,3 +1,5 @@
+// PARITY: twin of android/app/src/main/java/dev/trailtools/clinometer/GradeMath.kt
+// Both are checked against shared/test-vectors/grade-math.csv.
 import Foundation
 
 /// Pure math for turning the gravity vector into sighting angles.
