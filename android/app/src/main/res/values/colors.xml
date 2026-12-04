@@ -1,0 +1,5 @@
+<resources>
+    <color name="housing">#FF121314</color>
+    <!-- Average of the wood edge in ic_launcher_art.png; fills the adaptive-icon margin. -->
+    <color name="ic_launcher_background">#FF59321F</color>
+</resources>

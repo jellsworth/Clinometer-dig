@@ -1,0 +1,29 @@
+name: iOS
+
+# macOS runners use GitHub Actions minutes at 10x the Linux rate on private
+# repos, so this only runs when iOS or shared files change.
+on:
+  push:
+    paths: ["ios/**", "shared/**", "tools/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", "shared/**", "tools/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parity check (shared tokens + PARITY headers)
+        run: python3 tools/check_parity.py
+      - name: Pick an iPhone simulator
+        # Runner images change which simulators exist; take the first iPhone available.
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' \
+            | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')
+          echo "Using simulator $UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Build and run unit tests (shared test vectors)
+        run: |
+          xcodebuild test -project ios/Clinometer.xcodeproj -scheme Clinometer \
+            -destination "id=$SIM_UDID" CODE_SIGNING_ALLOWED=NO -quiet
