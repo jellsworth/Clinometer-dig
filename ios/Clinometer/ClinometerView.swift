@@ -6,7 +6,7 @@ import SwiftUI
 struct ClinometerView: View {
     @State private var motion = InclinometerModel()
     @State private var camera = CameraController()
-    @State private var showingZeroDialog = false
+    @State private var showingHelp = false
     @Environment(\.scenePhase) private var scenePhase
 
     private let zoomSteps: [CGFloat] = [1, 2, 4]
@@ -35,8 +35,19 @@ struct ClinometerView: View {
                 // 4. Status strip and instrument panel.
                 VStack(spacing: 0) {
                     statusStrip
+                    HStack {
+                        infoButton
+                        Spacer()
+                    }
+                    .padding(.leading, 16)
+                    .padding(.top, 10)
                     Spacer()
                     instrumentPanel
+                }
+
+                // 5. How-to panel, above everything else.
+                if showingHelp {
+                    helpPanel
                 }
             }
         }
@@ -50,13 +61,7 @@ struct ClinometerView: View {
             if event.phase == .ended { motion.toggleHold() }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: motion.isHeld)
-        .confirmationDialog("Zero calibration", isPresented: $showingZeroDialog, titleVisibility: .visible) {
-            Button("Set zero on current sight") { motion.setZeroFromCurrentSight() }
-            Button("Clear zero", role: .destructive) { motion.clearZero() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Stand on level ground and aim at a mark at your lens height — your calibrated point on an assistant beside you, or your ribbon. That sight is defined as 0°.")
-        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: motion.isZeroed)
         .onAppear(perform: start)
         .onDisappear(perform: stop)
         .onChange(of: scenePhase) { _, phase in
@@ -95,6 +100,70 @@ struct ClinometerView: View {
         }
     }
 
+    // MARK: - Help
+
+    private static let helpSteps: [(title: String, body: String)] = [
+        ("Sight", "Hold the phone upright and look through the camera. Put the orange hairline on a target at your own eye height — a marked point on an assistant, or a ribbon on a stake. A dashed amber line warns that the phone is rolled sideways."),
+        ("Hold", "Wait for the status to read STEADY, then tap HOLD (or press a volume button) to freeze the reading. Tap RELEASE to go live again."),
+        ("Read", "GRADE % is rise ÷ run × 100 — the same slope you would read on the percent scale of a mechanical clinometer. ANGLE shows it in degrees."),
+        ("Zero", "To calibrate, stand on level ground, aim at a mark at your lens height and tap ZERO. The offset is saved; tap CLEAR to remove it."),
+    ]
+
+    private var infoButton: some View {
+        Button { showingHelp = true } label: {
+            Text("i")
+                .font(Theme.mono(16, weight: .bold))
+                .foregroundStyle(Theme.readout)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(Theme.housing.opacity(0.82)))
+                .overlay(Circle().strokeBorder(Theme.bezel, lineWidth: 1))
+        }
+        .accessibilityLabel("How to use")
+    }
+
+    private var helpPanel: some View {
+        ZStack {
+            Color.black.opacity(0.6)
+                .ignoresSafeArea()
+                .onTapGesture { showingHelp = false }
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("How to use").engravedLabel(Theme.readout)
+                    Spacer()
+                    Button { showingHelp = false } label: {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(Theme.ink)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Theme.accent))
+                    }
+                    .accessibilityLabel("Close")
+                }
+                Text("Use the phone as a sighting clinometer: it replaces the handheld mechanical one for measuring trail grade.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.label)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Array(Self.helpSteps.enumerated()), id: \.offset) { index, step in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("\(index + 1). \(step.title)").engravedLabel(Theme.accent)
+                                Text(step.body)
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.readout)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: 340, maxHeight: 520)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.panel))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.bezel, lineWidth: 1))
+            .padding(24)
+        }
+    }
+
     // MARK: - Status strip
 
     private var statusStrip: some View {
@@ -105,7 +174,7 @@ struct ClinometerView: View {
             )
             Spacer()
             field("ROLL", String(format: "%4.1f°", abs(motion.roll)))
-            field("ZERO", Format.signed(motion.zeroOffset, decimals: 2, width: 5) + "°")
+            field("ZERO", Format.signed(GradeMath.percentGrade(fromDegrees: motion.zeroOffset)) + "% / " + Format.signed(motion.zeroOffset, decimals: 2) + "°")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -178,10 +247,10 @@ struct ClinometerView: View {
 
     private var controls: some View {
         HStack(spacing: 10) {
-            Button { showingZeroDialog = true } label: {
-                Text("Zero").frame(width: 64, height: 48)
+            Button { motion.toggleZero() } label: {
+                Text(motion.isZeroed ? "Clear" : "Zero").frame(width: 64, height: 48)
             }
-            .buttonStyle(InstrumentButtonStyle())
+            .buttonStyle(InstrumentButtonStyle(prominent: true, active: motion.isZeroed, tint: Theme.zero))
 
             HStack(spacing: 0) {
                 ForEach(zoomSteps, id: \.self) { step in
@@ -226,10 +295,11 @@ struct ClinometerView: View {
 struct InstrumentButtonStyle: ButtonStyle {
     var prominent = false
     var active = false
+    var tint: Color = Theme.accent
 
     func makeBody(configuration: Configuration) -> some View {
-        let fill: Color = active ? Theme.accent : (prominent ? Theme.bezelDark : Theme.housing)
-        let text: Color = active ? Theme.ink : (prominent ? Theme.accent : Theme.readout)
+        let fill: Color = active ? tint : (prominent ? Theme.bezelDark : Theme.housing)
+        let text: Color = active ? Theme.ink : (prominent ? tint : Theme.readout)
         return configuration.label
             .font(Theme.mono(14, weight: .bold))
             .tracking(1.4)
@@ -242,7 +312,7 @@ struct InstrumentButtonStyle: ButtonStyle {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(active ? Theme.accent : Theme.bezel, lineWidth: 1)
+                    .strokeBorder(active ? tint : Theme.bezel, lineWidth: 1)
             )
     }
 }

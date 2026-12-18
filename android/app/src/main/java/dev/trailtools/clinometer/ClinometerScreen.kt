@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -49,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -94,13 +98,18 @@ fun ClinometerScreen(model: InclinometerModel) {
 
     var cameraStatus by remember { mutableStateOf(CameraStatus.Starting) }
     var zoom by remember { mutableFloatStateOf(1f) }
-    var showZeroDialog by remember { mutableStateOf(false) }
 
     // Haptic tick whenever HOLD changes (not on first composition).
     val view = LocalView.current
     var firstHoldState by remember { mutableStateOf(true) }
     LaunchedEffect(model.isHeld) {
         if (firstHoldState) firstHoldState = false
+        else view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+    var showHelp by remember { mutableStateOf(false) }
+    var firstZeroState by remember { mutableStateOf(true) }
+    LaunchedEffect(model.isZeroed) {
+        if (firstZeroState) firstZeroState = false
         else view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 
@@ -139,38 +148,98 @@ fun ClinometerScreen(model: InclinometerModel) {
         // 4. Status strip and instrument panel.
         Column(Modifier.fillMaxSize()) {
             StatusStrip(model)
+            InfoButton(onClick = { showHelp = true }, modifier = Modifier.padding(start = 16.dp, top = 10.dp))
             Spacer(Modifier.weight(1f))
             InstrumentPanel(
                 model = model,
                 zoom = zoom,
                 onZoom = { zoom = it },
-                onZero = { showZeroDialog = true },
             )
         }
-    }
 
-    if (showZeroDialog) {
-        AlertDialog(
-            onDismissRequest = { showZeroDialog = false },
-            title = { Text("Zero calibration") },
-            text = {
-                Text(
-                    "Stand on level ground and aim at a mark at your lens height — your calibrated " +
-                        "point on an assistant beside you, or your ribbon. That sight is defined as 0°."
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { model.setZeroFromCurrentSight(); showZeroDialog = false }) {
-                    Text("Set zero on current sight")
+        // 5. How-to panel, above everything else.
+        if (showHelp) HelpPanel(onDismiss = { showHelp = false })
+    }
+}
+
+// MARK: - Help
+
+private val helpSteps = listOf(
+    "Sight" to "Hold the phone upright and look through the camera. Put the orange hairline on a target at your own eye height — a marked point on an assistant, or a ribbon on a stake. A dashed amber line warns that the phone is rolled sideways.",
+    "Hold" to "Wait for the status to read STEADY, then tap HOLD (or press a volume button) to freeze the reading. Tap RELEASE to go live again.",
+    "Read" to "GRADE % is rise ÷ run × 100 — the same slope you would read on the percent scale of a mechanical clinometer. ANGLE shows it in degrees.",
+    "Zero" to "To calibrate, stand on level ground, aim at a mark at your lens height and tap ZERO. The offset is saved; tap CLEAR to remove it.",
+)
+
+@Composable
+private fun InfoButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .background(Theme.housing.copy(alpha = 0.82f))
+            .border(1.dp, Theme.bezel, CircleShape)
+            .semantics { contentDescription = "How to use" }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("i", style = Theme.mono(16, FontWeight.Bold))
+    }
+}
+
+@Composable
+private fun HelpPanel(onDismiss: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .clickable(onClick = onDismiss),   // tap outside the panel dismisses
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .padding(24.dp)
+                .widthIn(max = 340.dp)
+                .heightIn(max = 520.dp)
+                .clip(shape)
+                .background(Theme.panel)
+                .border(1.dp, Theme.bezel, shape)
+                .clickable(enabled = false) {}   // swallow taps inside the panel
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("HOW TO USE", style = Theme.caption(Theme.readout))
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(Theme.accent)
+                        .semantics { contentDescription = "Close" }
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("✓", style = Theme.mono(17, FontWeight.Bold, Theme.ink))
                 }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = { model.clearZero(); showZeroDialog = false }) { Text("Clear zero") }
-                    TextButton(onClick = { showZeroDialog = false }) { Text("Cancel") }
+            }
+            Text(
+                "Use the phone as a sighting clinometer: it replaces the handheld mechanical one for measuring trail grade.",
+                style = Theme.mono(12, color = Theme.label).copy(fontFamily = FontFamily.Default),
+            )
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                helpSteps.forEachIndexed { index, (title, body) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("${index + 1}. ${title.uppercase()}", style = Theme.caption(Theme.accent))
+                        Text(body, style = Theme.mono(12).copy(fontFamily = FontFamily.Default))
+                    }
                 }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -222,7 +291,7 @@ private fun StatusStrip(model: InclinometerModel) {
             Spacer(Modifier.weight(1f))
             Field("ROLL", String.format(Locale.US, "%4.1f°", abs(model.roll)))
             Spacer(Modifier.width(14.dp))
-            Field("ZERO", Format.signed(model.zeroOffset, decimals = 2, width = 5) + "°")
+            Field("ZERO", Format.signed(GradeMath.percentGrade(model.zeroOffset)) + "% / " + Format.signed(model.zeroOffset, decimals = 2) + "°")
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.bezelDark))
     }
@@ -244,7 +313,6 @@ private fun InstrumentPanel(
     model: InclinometerModel,
     zoom: Float,
     onZoom: (Float) -> Unit,
-    onZero: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().background(Theme.panel)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.bezel))
@@ -255,7 +323,7 @@ private fun InstrumentPanel(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Readouts(model)
-            Controls(model, zoom, onZoom, onZero)
+            Controls(model, zoom, onZoom)
         }
     }
 }
@@ -305,13 +373,20 @@ private fun Readouts(model: InclinometerModel) {
 }
 
 @Composable
-private fun Controls(model: InclinometerModel, zoom: Float, onZoom: (Float) -> Unit, onZero: () -> Unit) {
+private fun Controls(model: InclinometerModel, zoom: Float, onZoom: (Float) -> Unit) {
     val shape = RoundedCornerShape(6.dp)
     Row(
         Modifier.fillMaxWidth().height(48.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        InstrumentButton("ZERO", Modifier.width(64.dp), onClick = onZero)
+        InstrumentButton(
+            if (model.isZeroed) "CLEAR" else "ZERO",
+            Modifier.width(64.dp),
+            prominent = true,
+            active = model.isZeroed,
+            tint = Theme.zero,
+            onClick = { model.toggleZero() },
+        )
 
         Row(
             Modifier
@@ -356,17 +431,18 @@ private fun InstrumentButton(
     modifier: Modifier = Modifier,
     prominent: Boolean = false,
     active: Boolean = false,
+    tint: Color = Theme.accent,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(6.dp)
-    val fill = if (active) Theme.accent else if (prominent) Theme.bezelDark else Theme.housing
-    val textColor = if (active) Theme.ink else if (prominent) Theme.accent else Theme.readout
+    val fill = if (active) tint else if (prominent) Theme.bezelDark else Theme.housing
+    val textColor = if (active) Theme.ink else if (prominent) tint else Theme.readout
     Box(
         modifier
             .fillMaxSize()
             .clip(shape)
             .background(fill)
-            .border(1.dp, if (active) Theme.accent else Theme.bezel, shape)
+            .border(1.dp, if (active) tint else Theme.bezel, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

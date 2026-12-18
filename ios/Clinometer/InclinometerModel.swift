@@ -25,6 +25,9 @@ final class InclinometerModel {
     /// Held reading in degrees (zero offset already applied), or nil when live.
     private(set) var heldElevation: Double?
     private(set) var zeroOffset: Double = 0
+    /// Tracked explicitly (not inferred from zeroOffset != 0) so a zero taken
+    /// at exactly 0° still counts as set.
+    private(set) var isZeroed = false
 
     // MARK: Derived
 
@@ -40,6 +43,7 @@ final class InclinometerModel {
     static let windowSize = 30                   // 0.5 s at 60 Hz
     static let steadyThreshold: Double = 0.15    // degrees
     private static let offsetKey = "zeroOffsetDegrees"
+    private static let zeroedKey = "zeroIsSet"
 
     // MARK: Internals
 
@@ -49,6 +53,8 @@ final class InclinometerModel {
 
     init() {
         zeroOffset = UserDefaults.standard.double(forKey: Self.offsetKey)
+        // Installs from before the flag existed: a non-zero stored offset means zeroed.
+        isZeroed = UserDefaults.standard.object(forKey: Self.zeroedKey) as? Bool ?? (zeroOffset != 0)
     }
 
     // MARK: Lifecycle
@@ -81,13 +87,22 @@ final class InclinometerModel {
     /// (e.g. your calibrated point on an assistant standing on level ground).
     func setZeroFromCurrentSight() {
         zeroOffset = GradeMath.mean(window)
+        isZeroed = true
         UserDefaults.standard.set(zeroOffset, forKey: Self.offsetKey)
+        UserDefaults.standard.set(true, forKey: Self.zeroedKey)
         heldElevation = nil
+    }
+
+    /// One-tap ZERO button: clears an active zero, otherwise sets it from the current sight.
+    func toggleZero() {
+        if isZeroed { clearZero() } else { setZeroFromCurrentSight() }
     }
 
     func clearZero() {
         zeroOffset = 0
+        isZeroed = false
         UserDefaults.standard.set(0.0, forKey: Self.offsetKey)
+        UserDefaults.standard.set(false, forKey: Self.zeroedKey)
     }
 
     // MARK: Sample processing

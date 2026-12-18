@@ -32,6 +32,7 @@ object Theme {
     val accent    = Color(0xFFFF5C1F)  // safety orange
     val ok        = Color(0xFF5CDB75)
     val warn      = Color(0xFFFFC238)
+    val zero      = Color(0xFF38BDF8)  // sky blue: ZERO is set
 
     // Text on housing
     val readout   = Color(0xFFF2EDE0)

@@ -21,6 +21,7 @@ enum Theme {
     static let accent    = Color(hex: 0xFF5C1F)  // safety orange
     static let ok        = Color(hex: 0x5CDB75)
     static let warn      = Color(hex: 0xFFC238)
+    static let zero      = Color(hex: 0x38BDF8)  // sky blue: ZERO is set
 
     // Text on housing
     static let readout   = Color(hex: 0xF2EDE0)
