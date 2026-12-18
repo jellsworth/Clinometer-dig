@@ -13,13 +13,14 @@ its status on each platform. **A feature is not done until both columns say ✅*
 | F5 | Display smoothing (low-pass, 0.12 per 1/60 s) | ✅ | ✅ |
 | F6 | Steadiness indicator STEADY / SETTLING (σ < 0.15° over 0.5 s) | ✅ | ✅ |
 | F7 | HOLD = average of last 0.5 s; tap button or press volume key | ✅ | ✅ |
-| F8 | ZERO calibration: set from current sight, clear; persisted | ✅ | ✅ |
+| F8 | ZERO button: one tap sets zero from current sight (button turns blue, reads CLEAR); tap again clears. No dialog; persisted. Status strip shows the offset as grade % / angle ° | ✅ | ✅ |
 | F9 | Zoom 1× / 2× / 4× | ✅ | ✅ |
 | F10 | Roll guide (dashed amber horizon line when rolled > 0.5°) | ✅ | ✅ |
 | F11 | Keep screen awake; hide system bars; portrait | ✅ | ✅ |
-| F12 | Haptic tick on HOLD / RELEASE | ✅ | ✅ |
+| F12 | Haptic tick on HOLD / RELEASE and ZERO / CLEAR | ✅ | ✅ |
 | F13 | Camera-denied / no-camera placeholder messages (kept clear of the scale drum) | ✅ | ✅ |
 | F14 | App icon (brass trail-building clinometer) | ✅ | ✅ |
+| F15 | Info (i) button, upper left under the status strip, opens a how-to panel (replacing a mechanical clinometer for trail grade); checkmark button dismisses | ✅ | ✅ |
 
 ## Roadmap (build on both platforms together)
 

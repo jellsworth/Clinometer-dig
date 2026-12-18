@@ -56,6 +56,11 @@ class InclinometerModel(application: Application) : AndroidViewModel(application
     var zeroOffset by mutableDoubleStateOf(
         java.lang.Double.longBitsToDouble(prefs.getLong(OFFSET_KEY, 0L))
     ); private set
+    /** Tracked explicitly (not inferred from zeroOffset != 0) so a zero taken at exactly 0° still counts as set. */
+    var isZeroed by mutableStateOf(
+        // Installs from before the flag existed: a non-zero stored offset means zeroed.
+        if (prefs.contains(ZEROED_KEY)) prefs.getBoolean(ZEROED_KEY, false) else zeroOffset != 0.0
+    ); private set
 
     // Derived
     val elevation: Double get() = heldElevation ?: (rawElevation - zeroOffset)
@@ -87,19 +92,29 @@ class InclinometerModel(application: Application) : AndroidViewModel(application
     /** Call while sighting a mark known to be level with the lens. */
     fun setZeroFromCurrentSight() {
         zeroOffset = windowMean()
+        isZeroed = true
         saveOffset()
         heldElevation = null
     }
 
+    /** One-tap ZERO button: clears an active zero, otherwise sets it from the current sight. */
+    fun toggleZero() {
+        if (isZeroed) clearZero() else setZeroFromCurrentSight()
+    }
+
     fun clearZero() {
         zeroOffset = 0.0
+        isZeroed = false
         saveOffset()
     }
 
     private fun windowMean() = GradeMath.mean(window.map { it.second })
 
     private fun saveOffset() {
-        prefs.edit { putLong(OFFSET_KEY, java.lang.Double.doubleToRawLongBits(zeroOffset)) }
+        prefs.edit {
+            putLong(OFFSET_KEY, java.lang.Double.doubleToRawLongBits(zeroOffset))
+            putBoolean(ZEROED_KEY, isZeroed)
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -136,5 +151,6 @@ class InclinometerModel(application: Application) : AndroidViewModel(application
 
     private companion object {
         const val OFFSET_KEY = "zeroOffsetDegrees"
+        const val ZEROED_KEY = "zeroIsSet"
     }
 }
